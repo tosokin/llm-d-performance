@@ -1,0 +1,40 @@
+# Sanitized output from preliminary RHOAI 3.6-EA2 calibration.
+# Replace placeholders when rerunning on RHOAI 3.6 GA.
+NAMESPACE="<namespace>" \
+GUIDE_NAME=gpt-oss-120b \
+MODEL_NAME=openai/gpt-oss-120b \
+CHUNK_SIZE=8192 \
+VLLM_ENDPOINT="https://<model-service>.<namespace>.svc.cluster.local:8000" \
+bash "<llm-d-checkout>/guides/recipes/router/calibration/calibrate.sh"
+
+Calibration inputs:
+  VLLM_ENDPOINT    = https://<model-service>.<namespace>.svc.cluster.local:8000
+  MODEL_NAME       = openai/gpt-oss-120b
+  CHUNK_SIZE       = 8192
+  T_MAX_SECONDS    = 18
+  NUM_WARMUP       = 5
+  NUM_MEASUREMENTS = 20
+
+job.batch "calibrate-peak-throughput" deleted
+Running calibration Job...
+configmap/calibrate-script configured
+job.batch/calibrate-peak-throughput created
+Waiting for Job to complete (up to 5 minutes)...
+job.batch/calibrate-peak-throughput condition met
+
+========================================================================
+  Calibration complete.
+
+  Measured peakPrefillThroughput = 55928 tokens/sec
+
+  Next steps (RHOAI-managed deployment):
+    1. Verify the measurement again on RHOAI 3.6 GA.
+    2. Set this value on the prefix-cache-affinity-filter plugin in
+       <RHOAI-managed EPP configuration>:
+
+         - type: prefix-cache-affinity-filter
+           parameters:
+             peakPrefillThroughput: 55928
+
+    3. Apply <RHOAI deployment procedure> and verify <EPP rollout>.
+========================================================================
