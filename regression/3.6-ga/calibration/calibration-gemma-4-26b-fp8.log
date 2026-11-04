@@ -1,0 +1,39 @@
+# Sanitized output from preliminary RHOAI 3.6-EA2 calibration.
+# Replace placeholders when rerunning on RHOAI 3.6 GA.
+NAMESPACE="<namespace>" \
+GUIDE_NAME=gemma-4-26b-fp8 \
+MODEL_NAME=RedHatAI/gemma-4-26B-A4B-it-FP8-dynamic \
+CHUNK_SIZE=8192 \
+VLLM_ENDPOINT="https://<model-service>.<namespace>.svc.cluster.local:8000" \
+bash "<llm-d-checkout>/guides/recipes/router/calibration/calibrate.sh"
+
+Calibration inputs:
+  VLLM_ENDPOINT    = https://<model-service>.<namespace>.svc.cluster.local:8000
+  MODEL_NAME       = RedHatAI/gemma-4-26B-A4B-it-FP8-dynamic
+  CHUNK_SIZE       = 8192
+  T_MAX_SECONDS    = 18
+  NUM_WARMUP       = 5
+  NUM_MEASUREMENTS = 20
+
+Running calibration Job...
+configmap/calibrate-script unchanged
+job.batch/calibrate-peak-throughput created
+Waiting for Job to complete (up to 5 minutes)...
+job.batch/calibrate-peak-throughput condition met
+
+========================================================================
+  Calibration complete.
+
+  Measured peakPrefillThroughput = 61005 tokens/sec
+
+  Next steps (RHOAI-managed deployment):
+    1. Verify the measurement again on RHOAI 3.6 GA.
+    2. Set this value on the prefix-cache-affinity-filter plugin in
+       <RHOAI-managed EPP configuration>:
+
+         - type: prefix-cache-affinity-filter
+           parameters:
+             peakPrefillThroughput: 61005
+
+    3. Apply <RHOAI deployment procedure> and verify <EPP rollout>.
+========================================================================
