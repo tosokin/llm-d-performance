@@ -1,0 +1,41 @@
+# Sanitized output from the RHOAI 3.6 RC2 regular, non-P/D calibration.
+# This result is separate from the earlier RHOAI 3.6-EA2 calibration.
+NAMESPACE="<namespace>" \
+GUIDE_NAME=gemma-4-26b-fp8 \
+MODEL_NAME=RedHatAI/gemma-4-26B-A4B-it-FP8-dynamic \
+CHUNK_SIZE=8192 \
+VLLM_ENDPOINT="https://llm-d-calibration-gemma-4-26b-fp8-kserve-workload-svc.<namespace>.svc.cluster.local:8000" \
+bash "<llm-d-checkout>/guides/recipes/router/calibration/calibrate.sh"
+
+Calibration inputs:
+  VLLM_ENDPOINT    = https://llm-d-calibration-gemma-4-26b-fp8-kserve-workload-svc.<namespace>.svc.cluster.local:8000
+  MODEL_NAME       = RedHatAI/gemma-4-26B-A4B-it-FP8-dynamic
+  CHUNK_SIZE       = 8192
+  T_MAX_SECONDS    = 18
+  NUM_WARMUP       = 5
+  NUM_MEASUREMENTS = 20
+
+Running calibration Job...
+configmap/calibrate-script unchanged
+job.batch/calibrate-peak-throughput created
+Waiting for Job to complete (up to 5 minutes)...
+job.batch/calibrate-peak-throughput condition met
+
+========================================================================
+  Calibration complete.
+
+  Measured peakPrefillThroughput = 60040 tokens/sec
+
+  Next steps:
+    1. Set this value on the prefix-cache-affinity-filter plugin in your
+       guide's router values file:
+
+         - type: prefix-cache-affinity-filter
+           parameters:
+             peakPrefillThroughput: 60040
+
+    2. Re-apply the router release (helm upgrade ... -f <your-guide>.values.yaml)
+       and restart the EPP:
+
+         kubectl rollout restart -n <namespace> deployment/gemma-4-26b-fp8-epp
+========================================================================
